@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A bounded state machine and audit trail for energy operations workflows.">
+  <title>Energy Operations Workflow Engine | ECO-SYS</title>
+  <style>
+    :root{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#eef0fa;background:#101221;color-scheme:dark}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 18% 0,#343665 0,transparent 36rem),#101221}
+    main{max-width:980px;margin:auto;padding:64px 24px}header,.panel{border:1px solid #44466f;background:#191b30;border-radius:20px;padding:26px}
+    .eyebrow{color:#b4b8ff;text-transform:uppercase;letter-spacing:.14em;font-size:.78rem;font-weight:700}
+    h1{font-size:clamp(2.4rem,7vw,4.4rem);line-height:1.04;margin:.5rem 0 1rem;max-width:780px}
+    p{color:#c7c9dc;line-height:1.7;max-width:760px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin:18px 0}
+    h2{margin:.2rem 0 .6rem;font-size:1.2rem}.panel{padding:21px}.panel p{margin-bottom:0}
+    code{color:#d1d2ff;background:#262944;padding:.15rem .35rem;border-radius:5px}
+    a{color:#c0c2ff}footer{margin-top:24px;color:#a6a8bf;font-size:.9rem}
+    ol{padding-left:1.25rem;color:#c7c9dc;line-height:1.9}
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="eyebrow">ECO-SYS · Energy operations</div>
+    <h1>Energy work, with explicit states</h1>
+    <p>Track maintenance, meter review, demand-response, and grid-dispatch work against an asset. Each workflow moves through a validated lifecycle and keeps an ordered transition history.</p>
+    <p><a href="architecture.md">Read the architecture notes</a> · <a href="chat.html">Open the project Q&amp;A</a></p>
+  </header>
+  <section class="grid" aria-label="Workflow capabilities">
+    <article class="panel"><h2>Guarded transitions</h2><p>Work moves from <code>queued</code> to <code>validated</code>, <code>scheduled</code>, <code>executing</code>, and <code>completed</code>; cancellation is limited to pre-execution.</p></article>
+    <article class="panel"><h2>Ordered audit trail</h2><p>Revision numbers and monotonic event sequences capture who advanced each state and an optional bounded note.</p></article>
+    <article class="panel"><h2>Local records</h2><p>JSON persistence and a bounded HTTP API make the starter easy to run without connecting to an operator system.</p></article>
+  </section>
+  <section class="panel">
+    <h2>Local API</h2>
+    <ol>
+      <li><code>POST /workflows</code> creates an asset-linked work record.</li>
+      <li><code>GET /workflows</code> lists saved records.</li>
+      <li><code>POST /workflows/{id}/transitions</code> requests one legal state change.</li>
+    </ol>
+    <p>This engine records work status; it does not simulate energy, control equipment, validate procedures, or confirm that real-world actions happened.</p>
+  </section>
+  <footer>Node.js · Dependency-free runtime · Deterministic state machine · Loopback development service</footer>
+</main>
+</body>
+</html>

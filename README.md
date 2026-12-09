@@ -1,48 +1,49 @@
 # eco-energy-workflow-engine
 
-A state-machine workflow engine with explicit transitions and immutable execution records.
+A small, deterministic operations engine for tracking energy-asset work: maintenance, meter review, demand response, and grid dispatch. Each workflow follows an explicit state machine and appends an immutable, ordered transition event.
 
-## Domain
+## What it does
 
-This repository implements a concrete energy operations design around assets and meter-reading records.
+- Creates operations work items tied to an energy asset.
+- Enforces the lifecycle `queued → validated → scheduled → executing → completed`.
+- Allows cancellation from `queued`, `validated`, or `scheduled`; completed and cancelled jobs are terminal.
+- Records revision numbers, transition actors, and optional bounded notes.
+- Persists workflow state locally as JSON and serves a small HTTP API.
 
-## Architecture
+This is operational recordkeeping only: it does not calculate an energy forecast, dispatch equipment, or communicate with a grid.
 
-- Domain-specific entity validation
-- Atomic JSON persistence with startup recovery
-- Immutable audit history
-- REST-style HTTP endpoints
-- Dependency-free runtime
-- Focused unit/integration tests
-- GitHub Actions CI
+## Run locally
 
-## API
-
-Start with:
+Requires Node.js 22 or newer; there are no runtime dependencies.
 
 ```powershell
 npm ci
+npm run lint
+npm test
+npm run build
 npm start
 ```
 
-- `GET /health`
-- `GET /assets`
-- `POST /assets`
+The service binds to `127.0.0.1:4174` by default. Set `PORT` to change the port and `ECO_DATA_DIR` to choose the local data directory.
 
-Example:
+## API
 
-```powershell
-curl.exe -H "Content-Type: application/json" -d "{\"id\":\"demo-1\",\"status\":\"active\"}" http://127.0.0.1:4173/assets
-```
+- `GET /health` — service status.
+- `GET /workflows` — list saved operations workflows.
+- `POST /workflows` — create a workflow with `{ "id": "job-01", "assetId": "turbine-4", "kind": "maintenance" }`.
+- `POST /workflows/{id}/transitions` — advance a workflow with `{ "to": "validated", "actor": "operator-1", "note": "optional" }`.
 
-## Tests
+Allowed kinds are `maintenance`, `meter-review`, `demand-response`, and `grid-dispatch`. Identifiers are limited to 80 safe characters and notes to 280 characters. Request bodies are limited to 16 KiB. Duplicate IDs return `409`; unknown workflows return `404`; invalid transitions return `400`.
 
-```powershell
-npm ci
-npm test
-npm run check
-```
+## Architecture
 
-## Scope
+- `src/workflow-engine.mjs` contains pure creation, validation, and transition logic.
+- `src/server.mjs` provides bounded JSON input, serialized writes, an HTTP API, and local persistence.
+- `test/server.test.mjs` covers lifecycle invariants, validation, event ordering, persistence, duplicate submissions, and malformed/oversized requests.
+- `docs/architecture.md` describes the transition rules and persistence model; `docs/index.html` is the project-specific Pages landing page.
 
-This is a complete standalone starter with real validation and persistence. It is not a hosted SaaS deployment, and external identity, scaling, and operator integrations are intentionally not included.
+See [docs/architecture.md](docs/architecture.md) for the full lifecycle.
+
+## Safety and scope
+
+This starter has no authentication and is intended for local development. It records work states only; it does not issue control commands, change setpoints, make safety decisions, or validate real operating procedures. Integrate with real operator systems only behind appropriate identity, authorization, review, and audit controls.

@@ -13,17 +13,18 @@
 <body>
 <main><article class="card"><div class="inner">
   <h1>eco-energy-workflow-engine</h1>
-  <div class="architecture">JavaScript workflow records, explicit validation, persistence, and browser execution</div>
-  <div class="tag">JavaScript architecture</div>
-  <div class="messages" id="messages"><div class="message assistant">Ask for an execution summary, project status, or next recommended action.</div></div>
+  <div class="architecture">Energy-asset operations, guarded state transitions, and ordered audit events</div>
+  <div class="tag">Operations workflow · explicit state machine</div>
+  <div class="messages" id="messages"><div class="message assistant">Ask about workflow states, allowed work kinds, or the local API.</div></div>
   <div class="row"><input id="prompt" placeholder="Ask about this repository"><button id="send">Send</button></div>
 </div></article></main>
 <script>
 const escapeHtml=value=>String(value).replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[char]);
 function send(){const input=document.querySelector("#prompt"),text=input.value.trim();if(!text)return;const messages=document.querySelector("#messages");messages.insertAdjacentHTML("beforeend",'<div class="message user">'+escapeHtml(text)+"</div>");
-let response="This repository uses JavaScript-specific domain validation and deterministic core behavior.";
-if(/status|health|summary/i.test(text))response="Status: ready. Architecture: JavaScript workflow records, explicit validation, persistence, and browser execution.";
-if(/test|run|build/i.test(text))response="Use this repository's README and CI workflow for the native JavaScript build and test commands.";
+let response="This project tracks energy-asset work; it does not simulate energy or control grid equipment.";
+if(/state|transition|workflow|cancel/i.test(text))response="Allowed flow: queued → validated → scheduled → executing → completed. Cancellation is only allowed before execution.";
+if(/status|health|summary|api/i.test(text))response="The local API provides GET /health, GET /workflows, POST /workflows, and POST /workflows/{id}/transitions.";
+if(/test|run|build/i.test(text))response="Use npm run lint, npm test, and npm run build. Request bodies are limited to 16 KiB.";
 messages.insertAdjacentHTML("beforeend",'<div class="message assistant">'+escapeHtml(response)+"</div>");input.value="";messages.scrollTop=messages.scrollHeight}
 document.querySelector("#send").onclick=send;document.querySelector("#prompt").addEventListener("keydown",event=>{if(event.key==="Enter")send()});
 </script>
